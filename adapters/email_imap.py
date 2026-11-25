@@ -18,6 +18,10 @@ from core.notifier import (
     format_email_success_notification,
 )
 
+# Without a socket timeout a silently dropped connection blocks this single-threaded loop for good: the service stays
+# "active" and mail stops being read (it did, for about 27 days, until 2026-11-24).
+IMAP_TIMEOUT_SECONDS = 60
+
 
 class EmailIMAPAdapter:
     """
@@ -99,7 +103,7 @@ class EmailIMAPAdapter:
         return processed_count
 
     def connect(self):
-        mail = imaplib.IMAP4_SSL(self.host, self.port)
+        mail = imaplib.IMAP4_SSL(self.host, self.port, timeout=IMAP_TIMEOUT_SECONDS)
         mail.login(self.username, self.password)
         return mail
 
